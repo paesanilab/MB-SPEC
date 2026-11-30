@@ -71,6 +71,7 @@ AS_IF([test "$with_lapack" = mkl],
 
 saved_LIBS=$LIBS
 saved_CXXFLAGS=$CXXFLAGS
+saved_CPPFLAGS=$CPPFLAGS
 # An explicitly supplied LAPACKE_LIBS value, even empty, never falls back.
 # Without one:
 #   generic: pkg-config 'lapacke', then -llapacke, then -llapacke -llapack -lblas
@@ -125,7 +126,10 @@ for lapacke_candidate in $lapacke_candidates; do
          lapacke_try_LIBS="-L${MKLROOT}/lib -L${MKLROOT}/lib/intel64 -lmkl_intel_lp64 -lmkl_sequential -lmkl_core -lpthread -lm -ldl"],
         [lapacke], [lapacke_try_LIBS=-llapacke],
         [lapacke_with_blas], [lapacke_try_LIBS="-llapacke -llapack -lblas"])
-    CXXFLAGS="$OPENMP_CXXFLAGS $lapacke_try_CFLAGS $saved_CXXFLAGS"
+    # Autoconf normally puts CXXFLAGS before CPPFLAGS. Use the build's
+    # order so both commands select the same LAPACKE header.
+    CXXFLAGS="$lapacke_try_CFLAGS $saved_CPPFLAGS $OPENMP_CXXFLAGS $saved_CXXFLAGS"
+    CPPFLAGS=
     LIBS="$lapacke_try_LIBS $saved_LIBS"
     AC_MSG_CHECKING([for LP64 $with_lapack LAPACKE with libraries '$lapacke_try_LIBS'])
     AC_RUN_IFELSE([mbspec_lapacke_probe], [lapacke_found=yes], [lapacke_found=no],
@@ -137,6 +141,7 @@ for lapacke_candidate in $lapacke_candidates; do
          break])
 done
 CXXFLAGS=$saved_CXXFLAGS
+CPPFLAGS=$saved_CPPFLAGS
 LIBS=$saved_LIBS
 AS_IF([test "$lapacke_found" != yes],
     [AC_MSG_ERROR([LP64 $with_lapack LAPACKE is required, but the LAPACKE ABI check failed.

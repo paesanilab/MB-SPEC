@@ -40,6 +40,18 @@ jobs:
           sudo apt-get install -y autoconf automake make pkgconf liblapacke-dev ${{ matrix.packages }}
       - name: Bootstrap
         run: autoreconf -fi
+      - name: Check LAPACKE header precedence
+        if: matrix.cxx == 'g++'
+        run: |
+          probe=$(mktemp -d)
+          trap 'rm -rf "$probe"' EXIT
+          mkdir "$probe/selected" "$probe/ambient" "$probe/build"
+          cp /usr/include/lapacke.h "$probe/selected/"
+          printf '%s\n' '#error Selected the LAPACKE header from CPPFLAGS' > "$probe/ambient/lapacke.h"
+          cd "$probe/build"
+          "$GITHUB_WORKSPACE/configure" CXX=g++ --enable-werror \
+            CPPFLAGS="-I$probe/ambient" LAPACKE_CFLAGS="-I$probe/selected" LAPACKE_LIBS=-llapacke
+          make -C src/tools libtools_a-mat_tools.o test_mat_tools-test-mat-tools.o
       - name: Configure
         run: ./configure CXX=${{ matrix.cxx }} --enable-werror
       # The GCC distribution check builds, tests, and installs the extracted archive.
@@ -53,7 +65,7 @@ jobs:
         if: matrix.cxx != 'g++'
         run: |
           make install
-          sh src/unittests/check-install.sh "$PWD"
+          make installcheck
       - name: Distribution check
         if: matrix.cxx == 'g++'
         run: make -j"$(nproc)" distcheck DISTCHECK_CONFIGURE_FLAGS="CXX=g++ --enable-werror"

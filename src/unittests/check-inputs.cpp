@@ -84,17 +84,23 @@ void check_response_tables(Suite& suite, const std::string& workflow)
     config[section]["smoothing_fwhm_cm1"] = 0.0;
     config[section]["spectrum_transform_time_ps"] = 0.5;
 
-    std::ostringstream rounded;
-    if (workflow == "power")
-        rounded << std::setprecision(6);
-    else
-        rounded << std::scientific << std::setprecision(8);
-    for (int i = 0; i < 9; ++i)
-        rounded << i * 0.123456789123 << ' ' << 9 - i << '\n';
+    const auto rounded_response = [&](double origin) {
+        std::ostringstream rows;
+        if (workflow == "power")
+            rows << std::setprecision(6);
+        else
+            rows << std::scientific << std::setprecision(8);
+        for (int i = 0; i < 9; ++i)
+            rows << origin + i * 0.123456789123 << ' ' << 9 - i << '\n';
+        return rows.str();
+    };
+    const auto rounded = rounded_response(0.0);
 
     suite.check(workflow + " accepts timestamps rounded by the response writer", [&] {
-        const auto input = suite.fixture(workflow + "-rounded.dat", rounded.str());
+        const auto input = suite.fixture(workflow + "-rounded.dat", rounded);
         require(!table(suite.run(program, input, config), 2).empty(), "empty spectrum");
+        const auto shifted = suite.fixture(workflow + "-rounded-shifted.dat", rounded_response(1.234567891));
+        require(!table(suite.run(program, shifted, config), 2).empty(), "empty spectrum for shifted time grid");
     });
 
     suite.check(workflow + " stops reading at the exclusive cutoff", [&] {
@@ -115,13 +121,33 @@ void check_response_tables(Suite& suite, const std::string& workflow)
         const auto bad_row = workflow + "-invalid.dat";
         for (const auto* tail : {"malformed\n", "nan 1\n", "1.125 nan\n", "1.125 1e999\n",
                                  "1.125 1 2\n", "1.125\n", "1.125 1garbage\n"}) {
-            const auto input = suite.fixture(bad_row, rounded.str() + tail);
+            const auto input = suite.fixture(bad_row, rounded + tail);
             suite.run(program, input, config, bad_row + ":10: expected exactly two finite numbers");
         }
         const auto input = suite.fixture(bad_row, "0 4\n0.125 3\n0.3 2\n0.375 1\n");
         suite.run(program, input, config, bad_row + ":3: response times must be evenly spaced");
         suite.fixture(bad_row, "0 4\n0.125 3\n0.125 2\n0.375 1\n");
         suite.run(program, input, config, bad_row + ":3: response times must be finite and strictly increasing");
+    });
+}
+
+void check_response_grid_drift(Suite& suite)
+{
+    suite.check("power rejects accumulated time-grid drift", [&] {
+        auto config = workflow_config(suite, "power");
+        config["POWER"]["int_max"] = 15.0;
+        config["POWER"]["spectrum_transform_time_ps"] = 14.0;
+        config["POWER"]["smoothing_fwhm_cm1"] = 0.0;
+
+        std::ostringstream rows;
+        rows << std::setprecision(6);
+        for (int i = 0; i <= 2500; ++i)
+            rows << i * 0.004 << ' ' << (i == 0 ? 1 : 0) << '\n';
+        for (int i = 1; i <= 1000; ++i)
+            rows << 10.0 + i * 0.00409 << " 0\n";
+
+        const auto input = suite.fixture("power-drift.dat", rows.str());
+        suite.run("power/spectrum", input, config, "response times must be evenly spaced");
     });
 }
 
@@ -162,6 +188,7 @@ int main()
     check_configuration(suite);
     for (const auto* workflow : {"ir", "raman", "power"})
         check_response_tables(suite, workflow);
+    check_response_grid_drift(suite);
     check_fresnel(suite);
     return suite.finish();
 }

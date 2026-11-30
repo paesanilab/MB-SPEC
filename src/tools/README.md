@@ -38,7 +38,7 @@ In the tables below, `.cpp/.h` denotes an implementation and its public interfac
 | `ltp2011.cpp/.h` | LTP2011 one-body water dipole surface and laboratory-frame dipole evaluation. |
 | `ps.cpp/.h` | Partridge–Schwenke (PS) water monomer potential and dipole routines; supplies geometry-dependent charges to the TTM4 models and optional permanent dipoles to SFG. |
 | `dip_poly2b5.cpp/.h` | Fitted coefficients and evaluation of the explicit two-body dipole polynomial. |
-| `poly2b5.cpp/.h` | Polynomial basis evaluation used by `dip_poly2b5`. |
+| `poly2b5.cpp/.h`, `poly2b5-{ha1,ha2,hb1,hb2,oa,ob}.cpp` | Polynomial basis evaluation used by `dip_poly2b5`, with a wrapper and six separately compiled output blocks. |
 | `avila.cpp/.h` | Avila one-body water polarizability and transformation into the laboratory frame. |
 | `alpha-el-poly2b3.cpp/.h` | Fitted coefficients and evaluation of the explicit two-body polarizability correction. |
 | `poly-l-2b3.cpp/.h` | Polynomial basis evaluation used by `alpha-el-poly2b3`. |
@@ -134,11 +134,12 @@ enabled.
 ## Build and generated files
 
 `Makefile.am` defines two internal libraries and the distribution files.
-`libpoly.a` holds the generated polynomial evaluators (`poly2b5.cpp` and
+`libpoly.a` holds the generated polynomial evaluators (`poly2b5*.cpp` and
 `poly-l-2b3.cpp`); everything else is in `libtools.a`. Programs link
 `libtools.a` before `libpoly.a`. `libpoly.a` is compiled without
 `--enable-sanitizers` instrumentation: its straight-line arithmetic takes tens
-of minutes to compile when instrumented. The workflow tests check its results. Matrix utilities
+of minutes to compile when instrumented, and the polynomial regression and
+workflow tests check its results. Matrix utilities
 require LP64 LAPACKE with 32-bit integers. The default `--with-lapack=generic`
 uses `lapacke.h` and tries the `lapacke` pkg-config module, then `-llapacke`,
 then `-llapacke -llapack -lblas`. `--with-lapack=mkl` selects `mkl_lapacke.h`
@@ -163,7 +164,20 @@ selected implementation.
 `Makefile.in`, `Makefile`, `.deps/`, `*.o`, `libtools.a` and `libpoly.a` are
 generated build files.
 
-The large `poly2b5.cpp` and `poly-l-2b3.cpp` files contain explicit polynomial basis
+The `poly2b5.cpp` wrapper evaluates the six output blocks in their original
+order. Their explicit polynomial assignments are kept in
+`poly2b5-{ha1,ha2,hb1,hb2,oa,ob}.cpp`, with private declarations in
+`poly2b5-internal.h`. Separate translation units reduce optimization work per
+compiler invocation and allow `make -j4` to compile the blocks concurrently,
+without lowering the optimization level or changing the polynomial expressions.
+The public `cpt_poly2b5` interface is unchanged.
+
+`make check` also runs polynomial regression tests against reference values
+captured from the original implementation. Binary-fraction inputs allow exact
+comparison of all 9,408 outputs. The tests cover zero inputs, two asymmetric
+input pairs, output bounds, and overlapping output arrays.
+
+The large `poly-l-2b3.cpp` file also contains explicit polynomial basis
 expressions. Fitted coefficients remain in `dip_poly2b5.cpp` and
 `alpha-el-poly2b3.cpp`.
 

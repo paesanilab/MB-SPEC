@@ -54,5 +54,6 @@ molecular_polarizabilities.dat
 
 # Automake test executables and reports.
 /src/tools/test-mat-tools
+/src/tools/test-poly2b5
 *.log
 *.trs

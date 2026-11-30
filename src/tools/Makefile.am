@@ -5,10 +5,12 @@ AM_CXXFLAGS = $(MBSPEC_CXXFLAGS) $(OPENMP_CXXFLAGS) $(LAPACKE_CFLAGS)
 
 noinst_LIBRARIES = libtools.a libpoly.a
 
-check_PROGRAMS = test-mat-tools
+check_PROGRAMS = test-mat-tools test-poly2b5
 TESTS = $(check_PROGRAMS)
 test_mat_tools_SOURCES = test-mat-tools.cpp
 test_mat_tools_LDADD = libtools.a $(LAPACKE_LIBS)
+test_poly2b5_SOURCES = test-poly2b5.cpp test-poly2b5-data.h
+test_poly2b5_LDADD = libpoly.a
 
 EXTRA_DIST = \
     README.md \
@@ -39,9 +41,12 @@ libtools_a_SOURCES = constants.h \
 
 # Machine-generated polynomial evaluators: thousands of lines of straight-line
 # arithmetic on fixed-size arrays. They are built without --enable-sanitizers
-# instrumentation because of the compilation cost. The workflow tests check
-# their results. Link libpoly.a after libtools.a.
+# instrumentation, which makes them take tens of minutes to compile; their
+# results are checked against the original polynomial by test-poly2b5 and by
+# the workflow tests. Link libpoly.a after libtools.a.
 libpoly_a_SOURCES = \
-    poly2b5.h poly2b5.cpp \
+    poly2b5.h poly2b5.cpp poly2b5-internal.h \
+    poly2b5-ha1.cpp poly2b5-ha2.cpp poly2b5-hb1.cpp poly2b5-hb2.cpp \
+    poly2b5-oa.cpp poly2b5-ob.cpp \
     poly-l-2b3.h poly-l-2b3.cpp
 libpoly_a_CXXFLAGS = $(WARN_CXXFLAGS)

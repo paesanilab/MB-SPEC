@@ -12,10 +12,10 @@ data="$prefix/share/mb-spec"
 export PATH="$prefix/bin:$PATH"
 export OMP_NUM_THREADS=1
 
-for program in mbspec-ir-dipole mbspec-ir-response mbspec-ir-spectrum \
-    mbspec-raman-polarizability mbspec-raman-response mbspec-raman-spectrum \
-    mbspec-sfg-response mbspec-sfg-spectrum mbspec-sfg-fresnel \
-    mbspec-power-response mbspec-power-spectrum; do
+for program in ir-dipole ir-response ir-spectrum \
+    raman-polarizability raman-response raman-spectrum \
+    sfg-response sfg-spectrum sfg-fresnel \
+    power-response power-spectrum; do
     "$prefix/bin/$program" --help >/dev/null
 done
 
@@ -32,9 +32,9 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 example="$source_dir/src/unittests/inputs"
 config="$example/ir-quickstart.json"
-mbspec-ir-dipole "$example/bulk-water.xyz" "$config" > dipole.dat
-mbspec-ir-response dipole.dat "$config" > response.dat
-mbspec-ir-spectrum response.dat "$config" > spectrum.dat
+ir-dipole "$example/bulk-water.xyz" "$config" > dipole.dat
+ir-response dipole.dat "$config" > response.dat
+ir-spectrum response.dat "$config" > spectrum.dat
 
 check_table() {
     awk -v rows="$2" -v columns="$3" '

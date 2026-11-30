@@ -17,17 +17,17 @@ void check_usage(Suite& suite)
         bool config_only = false;
     };
     const Command commands[] = {
-        {"infrared/dipole", "mbspec-ir-dipole <trajectory> <mb-spec.json>"},
-        {"infrared/response", "mbspec-ir-response <dipole_file> <mb-spec.json>"},
-        {"infrared/spectrum", "mbspec-ir-spectrum <response.dat> <mb-spec.json>"},
-        {"raman/polarizability", "mbspec-raman-polarizability <trajectory> <mb-spec.json>"},
-        {"raman/response", "mbspec-raman-response <polarizability_file> <mb-spec.json>"},
-        {"raman/spectrum", "mbspec-raman-spectrum <response.dat> <mb-spec.json>"},
-        {"power/response", "mbspec-power-response <velocity_trajectory> <mb-spec.json>"},
-        {"power/spectrum", "mbspec-power-spectrum <response.dat> <mb-spec.json>"},
-        {"sfg/response", "mbspec-sfg-response <trajectory.lammpstrj> <mb-spec.json>"},
-        {"sfg/spectrum", "mbspec-sfg-spectrum <response.dat> <mb-spec.json>"},
-        {"sfg/fresnel", "mbspec-sfg-fresnel <fresnel.json>", true},
+        {"infrared/dipole", "ir-dipole <trajectory> <mb-spec.json>"},
+        {"infrared/response", "ir-response <dipole_file> <mb-spec.json>"},
+        {"infrared/spectrum", "ir-spectrum <response.dat> <mb-spec.json>"},
+        {"raman/polarizability", "raman-polarizability <trajectory> <mb-spec.json>"},
+        {"raman/response", "raman-response <polarizability_file> <mb-spec.json>"},
+        {"raman/spectrum", "raman-spectrum <response.dat> <mb-spec.json>"},
+        {"power/response", "power-response <velocity_trajectory> <mb-spec.json>"},
+        {"power/spectrum", "power-spectrum <response.dat> <mb-spec.json>"},
+        {"sfg/response", "sfg-response <trajectory.lammpstrj> <mb-spec.json>"},
+        {"sfg/spectrum", "sfg-spectrum <response.dat> <mb-spec.json>"},
+        {"sfg/fresnel", "sfg-fresnel <fresnel.json>", true},
     };
     for (const auto& command : commands) {
         const auto executable = command.executable;

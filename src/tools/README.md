@@ -155,7 +155,7 @@ unsupported. The old `MKL_CFLAGS` and `MKL_LIBS` variables are ignored with a
 warning: rename them to the LAPACKE variables and select `--with-lapack=mkl` for MKL.
 The legacy `--enable-mkl`, `--disable-mkl`, and `--with-mkl-*` options remain
 removed. See the root README for generic, custom-library, and MKL examples.
-The selected LAPACKE libraries are linked into `mbspec-ir-dipole` for the
+The selected LAPACKE libraries are linked into `ir-dipole` for the
 LTP2011 model, `test-mat-tools` for the matrix routines, and `unittest-ir` for
 the IR regression suite. `make check` runs both test executables against the
 selected implementation.

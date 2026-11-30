@@ -2,15 +2,15 @@ include $(top_srcdir)/build-aux/programs.am
 
 EXTRA_DIST = README.md
 
-bin_PROGRAMS = mbspec-sfg-response mbspec-sfg-spectrum mbspec-sfg-fresnel
+bin_PROGRAMS = sfg-response sfg-spectrum sfg-fresnel
 
-mbspec_sfg_response_SOURCES = response.cpp
-mbspec_sfg_response_CXXFLAGS = $(AM_CXXFLAGS) $(OPENMP_CXXFLAGS)
-mbspec_sfg_spectrum_SOURCES = spectrum.cpp
+sfg_response_SOURCES = response.cpp
+sfg_response_CXXFLAGS = $(AM_CXXFLAGS) $(OPENMP_CXXFLAGS)
+sfg_spectrum_SOURCES = spectrum.cpp
 
 # fresnel is self-contained and does not need libtools or LAPACKE.
-mbspec_sfg_fresnel_SOURCES = fresnel.cpp
-mbspec_sfg_fresnel_LDADD =
+sfg_fresnel_SOURCES = fresnel.cpp
+sfg_fresnel_LDADD =
 
 # Example Fresnel configuration and water refractive-index tables, installed
 # to $(pkgdatadir)/sfg/.

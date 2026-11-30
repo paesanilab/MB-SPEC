@@ -141,15 +141,15 @@ the water refractive-index tables are installed to `$prefix/share/mb-spec/sfg/`.
 
 ## Testing
 
-Run `make check` from the top-level build directory. It runs the matrix and
-2B polynomial unit tests and the [trajectory regression suites](src/unittests/README.md).
-The trajectory suites check numerical references, analytical cases, input formats,
-threading, and complete workflows against a pinned `master` baseline.
+Run `make check` from the top-level build directory. It runs matrix and input
+validation checks and the [trajectory regression suites](src/unittests/README.md).
+The trajectory suites cover numerical references, analytical cases, input formats,
+and threading.
 
 ## Quickstart
 
 Run these commands after `make install` to calculate an IR spectrum from the
-bundled eight-frame water trajectory. The assignments below assume you are in
+bundled ten-frame water trajectory. The assignments below assume you are in
 the build directory after an in-tree build with the default install prefix.
 For an out-of-tree build, set `source_dir` to the absolute path of the checkout
 or extracted release tarball. For a custom `--prefix`, set `prefix` to that path.
@@ -158,15 +158,16 @@ or extracted release tarball. For a custom `--prefix`, set `prefix` to that path
 source_dir="$PWD"
 prefix="$PWD"
 export PATH="$prefix/bin:$PATH"
-example="$source_dir/src/unittests/historical/inputs"
-OMP_NUM_THREADS=1 mbspec-ir-dipole "$example/water4.xyz" "$example/ir.json" > dipole.dat
-mbspec-ir-response dipole.dat "$example/ir.json" > response.dat
-mbspec-ir-spectrum response.dat "$example/ir.json" > spectrum.dat
+example="$source_dir/src/unittests/inputs"
+config="$example/ir-quickstart.json"
+OMP_NUM_THREADS=1 mbspec-ir-dipole "$example/bulk-water.xyz" "$config" > dipole.dat
+mbspec-ir-response dipole.dat "$config" > response.dat
+mbspec-ir-spectrum response.dat "$config" > spectrum.dat
 ```
 
-`dipole.dat` contains eight rows with time in ps and three dipole components in
-Debye. `response.dat` contains six rows with lag in ps and the autocorrelation
-in (C·m)². `spectrum.dat` contains six rows with wavenumber and IR intensity,
+`dipole.dat` contains ten rows with time in ps and three dipole components in
+Debye. `response.dat` contains four rows with lag in ps and the autocorrelation
+in (C·m)². `spectrum.dat` contains four rows with wavenumber and IR intensity,
 both in cm⁻¹.
 
 ## Workflows

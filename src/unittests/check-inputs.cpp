@@ -4,9 +4,9 @@ namespace {
 
 using namespace test;
 
-Json historical_config(const std::string& workflow)
+Json workflow_config(const Suite& suite, const std::string& workflow)
 {
-    return Json::parse(contents(root / "historical/inputs" / (workflow + ".json")));
+    return Json::parse(contents(suite.input(workflow + ".json")));
 }
 
 void check_usage(Suite& suite)
@@ -60,11 +60,11 @@ void check_usage(Suite& suite)
 void check_configuration(Suite& suite)
 {
     suite.check("workflow JSON rejects wrong sections and unsupported options", [&] {
-        const auto input = root / "historical/references/ir/dipole.dat";
+        const auto input = suite.fixture("dipole.dat", "0 1 2 3\n0.25 2 3 4\n0.5 3 4 5\n0.75 4 5 6\n");
         const auto program = "infrared/response";
-        auto config = historical_config("ir");
+        auto config = workflow_config(suite, "ir");
         const auto expected = contents(suite.run(program, input, config));
-        config["POWER"] = historical_config("power").at("POWER");
+        config["POWER"] = workflow_config(suite, "power").at("POWER");
         require(contents(suite.run(program, input, config)) == expected, "combined config changed output");
         config["INFRARED"]["subtract_mean_diplole"] = true;
         suite.run(program, input, config, "unknown option INFRARED.subtract_mean_diplole");
@@ -80,7 +80,8 @@ void check_response_tables(Suite& suite, const std::string& workflow)
 {
     const auto program = (workflow == "ir" ? "infrared" : workflow) + "/spectrum";
     const auto section = workflow == "ir" ? "INFRARED" : workflow == "raman" ? "RAMAN" : "POWER";
-    auto config = historical_config(workflow);
+    auto config = workflow_config(suite, workflow);
+    config[section]["smoothing_fwhm_cm1"] = 0.0;
     config[section]["spectrum_transform_time_ps"] = 0.5;
 
     std::ostringstream rounded;
@@ -126,13 +127,14 @@ void check_response_tables(Suite& suite, const std::string& workflow)
 
 void check_fresnel(Suite& suite)
 {
-    auto config = historical_config("fresnel");
+    const auto sfg_source = root.parent_path() / "sfg";
+    auto config = Json::parse(contents(sfg_source / "fresnel.json"));
     const auto aligned = "500 1 2\n1000 1 2\n";
     config["xxz_file"] = suite.fixture("xxz.dat", aligned).string();
     config["xzx_file"] = suite.fixture("xzx.dat", aligned).string();
     config["zzz_file"] = suite.fixture("zzz.dat", "500 1 2 5\n1000 1 2 5\n").string();
     for (const auto* key : {"water_refractive_index_n_file", "water_refractive_index_k_file"})
-        config[key] = (root.parent_path() / "sfg" / config.at(key).get<std::string>()).string();
+        config[key] = (sfg_source / config.at(key).get<std::string>()).string();
 
     suite.check("Fresnel accepts matching grids with three or four columns", [&] {
         const auto output = suite.run("sfg/fresnel", {}, config);

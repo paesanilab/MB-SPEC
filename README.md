@@ -144,7 +144,8 @@ the water refractive-index tables are installed to `$prefix/share/mb-spec/sfg/`.
 Run `make check` from the top-level build directory. It runs matrix and input
 validation checks and the [trajectory regression suites](src/unittests/README.md).
 The trajectory suites cover numerical references, analytical cases, input formats,
-and threading.
+and threading. The [historical workflow check](src/unittests/README.md#historical-workflow-check)
+compares complete workflows against a pinned `master` baseline.
 
 ## Quickstart
 

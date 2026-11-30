@@ -28,6 +28,38 @@ EXTRA_DIST = README.md generate_references.py reference_cases.py check-install.s
              inputs/alumina.xyz inputs/alumina.lammpstrj \
              references/ir.json references/raman.json references/power.json references/sfg.json
 
+EXTRA_DIST += build-historical.sh \
+              historical/inputs/fresnel.json \
+              historical/inputs/generate-inputs.py \
+              historical/inputs/ir.json \
+              historical/inputs/power.json \
+              historical/inputs/raman.json \
+              historical/inputs/sfg.json \
+              historical/inputs/water4-sfg.lammpstrj \
+              historical/inputs/water4-vel.lammpstrj \
+              historical/inputs/water4.xyz \
+              historical/references/PROVENANCE \
+              historical/references/ir/dipole.dat \
+              historical/references/ir/response.dat \
+              historical/references/ir/spectrum.dat \
+              historical/references/power/response.dat \
+              historical/references/power/spectrum.dat \
+              historical/references/raman/polarizability.dat \
+              historical/references/raman/response-iso.dat \
+              historical/references/raman/response.dat \
+              historical/references/raman/spectrum-iso.dat \
+              historical/references/raman/spectrum.dat \
+              historical/references/sfg/fresnel-ppp.dat \
+              historical/references/sfg/fresnel-pss.dat \
+              historical/references/sfg/fresnel-sps.dat \
+              historical/references/sfg/fresnel-ssp.dat \
+              historical/references/sfg/response-xxz.dat \
+              historical/references/sfg/response-xzx.dat \
+              historical/references/sfg/response-zzz.dat \
+              historical/references/sfg/spectrum-xxz.dat \
+              historical/references/sfg/spectrum-xzx.dat \
+              historical/references/sfg/spectrum-zzz.dat
+
 # Test runs retain diagnostics until the build tree is cleaned for distribution.
 distclean-local:
 	rm -rf .build/runs

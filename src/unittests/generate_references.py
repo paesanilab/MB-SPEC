@@ -23,7 +23,7 @@ SECTIONS = {"ir": "INFRARED", "raman": "RAMAN", "sfg": "SFG", "power": "POWER"}
 def program_path(binary_root, executable):
     directory, stage = executable.split("/")
     workflow = "ir" if directory == "infrared" else directory
-    return binary_root / directory / f"mbspec-{workflow}-{stage}"
+    return binary_root / directory / f"{workflow}-{stage}"
 
 
 def first_frames(path, count=2):

@@ -8,7 +8,7 @@ For water, MB-SPEC includes built-in many-body dipole moment (MB-$`\mu`$) and po
 MB-SPEC requires a C++17 or newer compiler with OpenMP support and a LAPACKE
 implementation with LP64 (32-bit integer) headers and libraries. The default
 backend is generic LAPACKE, with Intel MKL available as an option.
-`mbspec-ir-dipole` is the only installed program that links LAPACKE.
+`ir-dipole` is the only installed program that links LAPACKE.
 Bootstrapping from a Git checkout requires Autoconf 2.70+ and Automake 1.16+.
 The required macros from the GNU Autoconf Archive and pkgconf are bundled in
 [`m4/`](m4/README.md). Release tarballs include the generated `configure` script.
@@ -123,14 +123,14 @@ To build outside the source tree, bootstrap in the source directory, then
 run `/absolute/path/to/source/configure` from a separate build directory.
 Run `make`, `make check`, and `make install` in that build directory.
 Run `make uninstall` from the configured build directory to remove the installed files.
-Each program is named `mbspec-<workflow>-<stage>`.
+Each program is named `<workflow>-<stage>`.
 
 | Workflow | Programs |
 |----------|----------|
-| IR | `mbspec-ir-dipole`, `mbspec-ir-response`, `mbspec-ir-spectrum` |
-| Raman | `mbspec-raman-polarizability`, `mbspec-raman-response`, `mbspec-raman-spectrum` |
-| SFG | `mbspec-sfg-response`, `mbspec-sfg-spectrum`, `mbspec-sfg-fresnel` |
-| Power | `mbspec-power-response`, `mbspec-power-spectrum` |
+| IR | `ir-dipole`, `ir-response`, `ir-spectrum` |
+| Raman | `raman-polarizability`, `raman-response`, `raman-spectrum` |
+| SFG | `sfg-response`, `sfg-spectrum`, `sfg-fresnel` |
+| Power | `power-response`, `power-spectrum` |
 
 Without installing, the programs are in `src/infrared`, `src/raman`, `src/sfg`
 and `src/power` of the build tree. The JSON templates are installed to
@@ -161,9 +161,9 @@ prefix="$PWD"
 export PATH="$prefix/bin:$PATH"
 example="$source_dir/src/unittests/inputs"
 config="$example/ir-quickstart.json"
-OMP_NUM_THREADS=1 mbspec-ir-dipole "$example/bulk-water.xyz" "$config" > dipole.dat
-mbspec-ir-response dipole.dat "$config" > response.dat
-mbspec-ir-spectrum response.dat "$config" > spectrum.dat
+OMP_NUM_THREADS=1 ir-dipole "$example/bulk-water.xyz" "$config" > dipole.dat
+ir-response dipole.dat "$config" > response.dat
+ir-spectrum response.dat "$config" > spectrum.dat
 ```
 
 `dipole.dat` contains ten rows with time in ps and three dipole components in
@@ -192,9 +192,9 @@ Example LAMMPS and XYZ trajectories are available in [the test fixtures](src/uni
 ## IR
 
 ```bash
-mbspec-ir-dipole trajectory.lammpstrj ir.json > dipole.dat
-mbspec-ir-response dipole.dat ir.json > response.dat
-mbspec-ir-spectrum response.dat ir.json > spectrum.dat
+ir-dipole trajectory.lammpstrj ir.json > dipole.dat
+ir-response dipole.dat ir.json > response.dat
+ir-spectrum response.dat ir.json > spectrum.dat
 ```
 
 IR takes LAMMPS coordinates and dipole columns in external dipole mode. The
@@ -204,9 +204,9 @@ See the [IR guide](src/infrared/README.md).
 ## Raman
 
 ```bash
-mbspec-raman-polarizability trajectory.lammpstrj raman.json > polarizability.dat
-mbspec-raman-response polarizability.dat raman.json > response.dat
-mbspec-raman-spectrum response.dat raman.json > spectrum.dat
+raman-polarizability trajectory.lammpstrj raman.json > polarizability.dat
+raman-response polarizability.dat raman.json > response.dat
+raman-spectrum response.dat raman.json > spectrum.dat
 ```
 
 The water polarizability stage accepts coordinates in LAMMPS or XYZ format.
@@ -215,8 +215,8 @@ See the [Raman guide](src/raman/README.md).
 ## SFG
 
 ```bash
-mbspec-sfg-response trajectory.lammpstrj sfg.json > response.dat
-mbspec-sfg-spectrum response.dat sfg.json > spectrum.dat
+sfg-response trajectory.lammpstrj sfg.json > response.dat
+sfg-spectrum response.dat sfg.json > spectrum.dat
 ```
 
 SFG takes a LAMMPS water slab trajectory with coordinate and dipole columns.
@@ -226,8 +226,8 @@ and the water refractive-index tables. See [Fresnel post-processing](src/sfg/REA
 ## Power
 
 ```bash
-mbspec-power-response trajectory.lammpstrj power.json > response.dat
-mbspec-power-spectrum response.dat power.json > spectrum.dat
+power-response trajectory.lammpstrj power.json > response.dat
+power-spectrum response.dat power.json > spectrum.dat
 ```
 
 Power takes LAMMPS dump files with `vx`, `vy`, and `vz` columns or XYZ files

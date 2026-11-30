@@ -8,8 +8,8 @@ Copy [the SFG template](../../json_template/sfg.json) to your working directory
 as `sfg.json` and set the trajectory parameters before running the workflow.
 
 ```bash
-OMP_NUM_THREADS=4 mbspec-sfg-response trajectory.lammpstrj sfg.json > response.dat
-mbspec-sfg-spectrum response.dat sfg.json > spectrum.dat
+OMP_NUM_THREADS=4 sfg-response trajectory.lammpstrj sfg.json > response.dat
+sfg-spectrum response.dat sfg.json > spectrum.dat
 ```
 
 See [Fresnel post-processing](#fresnel-post-processing) for the optional optical step.
@@ -80,7 +80,7 @@ See [Fresnel post-processing](#fresnel-post-processing) for the optional optical
 
 ## Trajectory input
 
-`mbspec-sfg-response` accepts one LAMMPS dump trajectory.
+`sfg-response` accepts one LAMMPS dump trajectory.
 The reader identifies fields from the `ITEM: ATOMS` header.
 It requires exactly one coordinate triplet of `x y z`, `xu yu zu`, `xs ys zs`, or `xsu ysu zsu`;
 scaled coordinates are converted with the LAMMPS box matrix and origin.
@@ -361,10 +361,10 @@ resolves paths in `fresnel.json` from that working directory.
 
 ```bash
 for ijk in xxz zzz xzx; do
-    mbspec-sfg-response trajectory.lammpstrj "sfg-$ijk.json" > "response-$ijk.dat"
-    mbspec-sfg-spectrum "response-$ijk.dat" "sfg-$ijk.json" > "$ijk.dat"
+    sfg-response trajectory.lammpstrj "sfg-$ijk.json" > "response-$ijk.dat"
+    sfg-spectrum "response-$ijk.dat" "sfg-$ijk.json" > "$ijk.dat"
 done
-mbspec-sfg-fresnel fresnel.json
+sfg-fresnel fresnel.json
 ```
 
 The example configuration writes `sfg_ssp.dat`, `sfg_pss.dat`, `sfg_sps.dat`,

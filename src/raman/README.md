@@ -3,17 +3,17 @@
 The Raman workflow calculates correlations of the total polarizability tensor
 and their reduced Raman spectra. It consists of three executables:
 
-1. `mbspec-raman-polarizability` constructs the total water polarizability tensor for each trajectory frame.
-2. `mbspec-raman-response` calculates its isotropic or depolarized autocorrelation.
-3. `mbspec-raman-spectrum` Fourier transforms the response and applies the Raman frequency factor.
+1. `raman-polarizability` constructs the total water polarizability tensor for each trajectory frame.
+2. `raman-response` calculates its isotropic or depolarized autocorrelation.
+3. `raman-spectrum` Fourier transforms the response and applies the Raman frequency factor.
 
 Copy [the Raman template](../../json_template/raman.json) to your working directory
 as `raman.json`, set the trajectory parameters, and run the stages in order.
 
 ```bash
-OMP_NUM_THREADS=4 mbspec-raman-polarizability trajectory.lammpstrj raman.json > polarizability.dat
-mbspec-raman-response polarizability.dat raman.json > response.dat
-mbspec-raman-spectrum response.dat raman.json > spectrum.dat
+OMP_NUM_THREADS=4 raman-polarizability trajectory.lammpstrj raman.json > polarizability.dat
+raman-response polarizability.dat raman.json > response.dat
+raman-spectrum response.dat raman.json > spectrum.dat
 ```
 
 ## Units
@@ -71,7 +71,7 @@ Triclinic cells use nine matrix elements `[xx,xy,xz,yx,yy,yz,zx,zy,zz]`.
 
 ## Trajectory input
 
-`mbspec-raman-polarizability` accepts LAMMPS or an XYZ trajectory. For LAMMPS, the
+`raman-polarizability` accepts LAMMPS or an XYZ trajectory. For LAMMPS, the
 reader identifies coordinates from the `ITEM: ATOMS` header and accepts exactly
 one complete triplet of `x y z`, `xu yu zu`, `xs ys zs`, or `xsu ysu zsu`.
 XYZ frames contain an atom count, one comment line,
@@ -80,7 +80,7 @@ Water atoms must be ordered O--H--H in every frame.
 
 The internal polarizability model is specific to water. For other molecular
 systems, supply a total symmetric polarizability tensor for each frame directly
-to `mbspec-raman-response`, then run `mbspec-raman-spectrum`. The external file must contain exactly seven
+to `raman-response`, then run `raman-spectrum`. The external file must contain exactly seven
 numeric columns per row, without a header:
 
 ```text
@@ -197,7 +197,7 @@ $$
 $$
 
 where $\mathbf I$ is the identity tensor. These quantities give the two
-correlations supported by `mbspec-raman-response`:
+correlations supported by `raman-response`:
 
 $$
 C_{\mathrm{iso}}(t)=
@@ -211,7 +211,7 @@ The isotropic correlation tracks
 the scalar part of the polarizability; the depolarized correlation tracks
 its anisotropic part, which contributes to depolarized Raman scattering.
 
-For $N$ equally spaced frames, `mbspec-raman-response` estimates the equilibrium average
+For $N$ equally spaced frames, `raman-response` estimates the equilibrium average
 using every available pair separated by $k\Delta t$:
 
 $$
@@ -357,5 +357,5 @@ The Gaussian is truncated at three standard deviations.
 The `nb`, `1b+nb`, and `1b+2b+nb` modes evaluate $T$ using an internal TTM4 
 response that uses only orthorhombic cell lengths for imaging. These modes 
 lack Ewald treatment and have not been validated for periodic bulk simulations. 
-`mbspec-raman-polarizability` accepts triclinic cells (`imcon=3`) only for the internal `1b` and `1b+2b` modes.
+`raman-polarizability` accepts triclinic cells (`imcon=3`) only for the internal `1b` and `1b+2b` modes.
 

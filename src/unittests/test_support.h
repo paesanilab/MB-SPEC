@@ -325,7 +325,7 @@ struct Suite {
         auto output = directory / "stdout.dat", log = directory / "stderr.log";
         const fs::path stage = executable;
         const auto workflow = stage.parent_path().string();
-        const auto installed_name = "mbspec-" + (workflow == "infrared" ? "ir" : workflow) +
+        const auto installed_name = (workflow == "infrared" ? "ir" : workflow) +
                                    "-" + stage.filename().string();
         auto program = program_root / workflow / installed_name;
         if (!legacy_program_root.empty())

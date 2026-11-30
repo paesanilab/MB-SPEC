@@ -33,9 +33,9 @@ To regenerate references deliberately, run `python3 generate_references.py --rep
 from this source directory. For an out-of-tree build, point `--bindir` at that
 build's `src/` directory.
 
-After installing, run `sh src/unittests/check-install.sh "$prefix"` from the
-source directory to verify the installed commands, templates, and IR quickstart.
-Set `prefix` to the build directory for the default installation.
+After installing, run `make installcheck` from the build directory to verify
+the installed commands, templates, and IR quickstart. For a staged install,
+pass the same `DESTDIR` to `make install` and `make installcheck`.
 
 ## Historical workflow check
 

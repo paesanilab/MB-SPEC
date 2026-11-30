@@ -164,7 +164,7 @@ void CheckMatchingGrid(const ComponentSpectrum& reference,
     for (size_t i = 0; i < reference.wavenumber.size(); ++i) {
         const double expected = reference.wavenumber[i];
         const double actual = spectrum.wavenumber[i];
-        // mbspec-sfg-spectrum prints six significant digits.
+        // sfg-spectrum prints six significant digits.
         if (std::abs(actual - expected) > mbspec::printed_roundoff(expected, 6) +
                                          mbspec::printed_roundoff(actual, 6))
             throw std::runtime_error(filename + ':' + std::to_string(i + 1) +

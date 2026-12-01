@@ -15,7 +15,7 @@ GNU Autoconf Archive release 2024.10.16, as packaged by Ubuntu's
 `--enable-sanitizers`.
 
 `pkg.m4` (serial 13) is copied without modification from pkgconf 2.5.1, as
-packaged by Ubuntu's `pkgconf` 2.5.1-4. Vendoring it lets `autogen.sh` run
-without pkg-config installed; pkg-config itself is still optional when running
-`configure`. Its default action when pkg-config is missing is to abort, so
-`configure.ac` passes an explicit empty action.
+packaged by Ubuntu's `pkgconf` 2.5.1-4. Vendoring it lets `autoreconf -fi` run
+without pkg-config installed. The macro's default action when pkg-config is
+missing is to abort, so `configure.ac` supplies an action that clears
+`PKG_CONFIG` and lets configuration continue.

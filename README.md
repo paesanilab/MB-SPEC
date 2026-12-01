@@ -267,3 +267,7 @@ The following publications describe the theoretical foundations of MB-SPEC and s
 23. Balogun, Rashmi, Azom, Kumar, and Paesani, J. Phys. Chem. Lett. 17, 2464 (2026)
 24. Rashmi, Chiang, Nagata, Bonn, and Paesani, J. Phys. Chem. Lett. 17 3013 (2026)
 25. Solomon, Rashmi, Zhou, and Paesani, J. Phys. Chem. A 130, 6933 (2026)
+
+## Contributors
+
+Gregory R. Medders, Daniel R. Moberg, Kelly M. Hunter, Zoe A. Solomon, Henry Agnew, and Richa Rashmi contributed to the development of MB-SPEC.

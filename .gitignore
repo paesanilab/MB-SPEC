@@ -39,8 +39,6 @@ Makefile.in
 /src/sfg/sfg-spectrum
 /src/power/power-response
 /src/power/power-spectrum
-# Programs built by earlier modern-build checkouts.
-/src/*/mbspec-*
 
 # Data installed with the default prefix.
 /share/mb-spec/

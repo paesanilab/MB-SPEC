@@ -55,10 +55,7 @@ jobs:
       - name: Configure
         run: ./configure CXX=${{ matrix.cxx }} --enable-werror
       # The GCC distribution check builds, tests, and installs the extracted archive.
-      - name: Build
-        if: matrix.cxx != 'g++'
-        run: make -j"$(nproc)"
-      - name: Test
+      - name: Build and test
         if: matrix.cxx != 'g++'
         run: make -j"$(nproc)" check
       - name: Install into the build directory
@@ -103,14 +100,10 @@ jobs:
         run: autoreconf -fi
       - name: Configure
         run: ./configure CXX=g++ --enable-werror --enable-sanitizers
-      - name: Build
-        run: make -j"$(nproc)"
-      - name: Test
+      - name: Build and test
         env:
           UBSAN_OPTIONS: print_stacktrace=1
         run: make -j"$(nproc)" check
-      - name: Install into the build directory
-        run: make install
       - name: Upload logs
         if: failure()
         uses: actions/upload-artifact@v7
@@ -154,14 +147,12 @@ jobs:
           cat probe.log
           grep -F 'the LAPACKE ABI check failed' probe.log
           sed -n '/checking for LP64 mkl LAPACKE/,$p' config.log | grep -F 'program exited with status 1'
-      - name: Configure, build, test and install
+      - name: Configure, build and test
         run: |
           export PKG_CONFIG_PATH="$MKLROOT/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
           export LD_LIBRARY_PATH="$MKLROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           ./configure CXX=g++ --with-lapack=mkl --enable-werror
-          make -j"$(nproc)"
           make -j"$(nproc)" check
-          make install
       - name: Upload logs
         if: failure()
         uses: actions/upload-artifact@v7

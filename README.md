@@ -1,4 +1,4 @@
-# MB-SPEC
+# MB-SPEC v1.0.1-BETA
 
 MB-SPEC calculates vibrational spectra from molecular dynamics trajectories, including those generated with MB-pol and other MB-nrg models. It supports infrared (IR), Raman, sum-frequency generation (SFG), and velocity power spectra. 
 For water, MB-SPEC includes built-in many-body dipole moment (MB-$`\mu`$) and polarizability (MB-$`\alpha`$) surfaces that can be applied to compatible trajectories generated with any potential energy surface.
@@ -144,7 +144,8 @@ the water refractive-index tables are installed to `$prefix/share/mb-spec/sfg/`.
 Run `make check` from the top-level build directory. It runs matrix and input
 validation checks and the [trajectory regression suites](src/unittests/README.md).
 The trajectory suites cover numerical references, analytical cases, input formats,
-and threading.
+and threading. The [historical workflow check](src/unittests/README.md#historical-workflow-check)
+compares complete workflows against a pinned `master` baseline.
 
 ## Quickstart
 

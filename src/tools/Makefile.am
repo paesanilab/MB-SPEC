@@ -1,19 +1,29 @@
-SUBDIRS = .
+include $(top_srcdir)/build-aux/common.am
 
-noinst_LIBRARIES = libtools.a
+# ps.cpp uses OpenMP threadprivate storage.
+AM_CXXFLAGS = $(MBSPEC_CXXFLAGS) $(OPENMP_CXXFLAGS)
+
+noinst_LIBRARIES = libtools.a libpoly.a
+
+check_PROGRAMS = test-mat-tools
+TESTS = $(check_PROGRAMS)
+test_mat_tools_SOURCES = test-mat-tools.cpp
+test_mat_tools_CPPFLAGS = $(libtools_a_CPPFLAGS)
+test_mat_tools_LDADD = libtools.a $(LAPACKE_LIBS)
 
 EXTRA_DIST = \
     README.md \
     README-ind-dip-pol.md \
+    cli.h \
     json/json.h \
     macros.h \
     struct-lammpstrj-frame.h \
     struct-sfg-pols.h
 
-AM_CPPFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/src/tools $(MKL_CFLAGS)
-AM_CXXFLAGS = $(CXX_FLAGS) -std=c++11
-
+# Match the configure probe's LAPACKE header search order.
+libtools_a_CPPFLAGS = $(AM_CPPFLAGS) $(LAPACKE_CFLAGS)
 libtools_a_SOURCES = constants.h \
+    numeric_input.cpp numeric_input.h \
     spectral_smoothing.h \
     orient.cpp orient.h pbc-tools.cpp pbc-tools.h \
     mat_tools.cpp mat_tools.h \
@@ -24,10 +34,17 @@ libtools_a_SOURCES = constants.h \
     ttm4-smear.h ttm4-smear.cpp ttm4-es.h ttm4-es.cpp \
     ttm4-periodic-es.h ttm4-periodic-es.cpp ttm4-dip.h ttm4-dip.cpp \
     avila.cpp avila.h \
-    poly2b5.h poly2b5.cpp \
     dip_poly2b5.h dip_poly2b5.cpp \
     lp-site.h lp-site.cpp \
-    poly-l-2b3.h poly-l-2b3.cpp \
     alpha-el-poly2b3.h alpha-el-poly2b3.cpp \
     alpha-ttm4.h alpha-ttm4.cpp \
-    system.h system.cpp 
+    system.h system.cpp
+
+# Machine-generated polynomial evaluators: thousands of lines of straight-line
+# arithmetic on fixed-size arrays. They are built without --enable-sanitizers
+# instrumentation because of the compilation cost. The workflow tests check
+# their results. Link libpoly.a after libtools.a.
+libpoly_a_SOURCES = \
+    poly2b5.h poly2b5.cpp \
+    poly-l-2b3.h poly-l-2b3.cpp
+libpoly_a_CXXFLAGS = $(WARN_CXXFLAGS)

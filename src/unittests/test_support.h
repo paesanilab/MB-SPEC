@@ -301,13 +301,34 @@ struct Suite {
     fs::path run(const std::string& executable, const fs::path& input_path, const Json& config,
                  const std::string& expected_error = "", int threads = 1,
                  const std::string& raw_config = "") {
-        auto directory = work / std::to_string(++sequence);
-        fs::create_directory(directory);
+        const auto directory = work / std::to_string(++sequence);
+        fs::create_directories(directory);
         auto config_path = directory / "config.json";
         write(config_path, raw_config.empty() ? config.dump(2) : raw_config);
+        std::vector<std::string> arguments;
+        if (executable != "sfg/fresnel")
+            arguments.push_back(input_path.string());
+        arguments.push_back(config_path.string());
+        return run_arguments(executable, arguments, expected_error, directory, threads);
+    }
+    fs::path run_arguments(const std::string& executable, std::vector<std::string> arguments,
+                           const std::string& expected_error = "", fs::path directory = {},
+                           int threads = 1) {
+        if (directory.empty())
+            directory = work / std::to_string(++sequence);
+        fs::create_directories(directory);
         auto output = directory / "stdout.dat", log = directory / "stderr.log";
-        auto program = program_root / executable;
+        const fs::path stage = executable;
+        const auto workflow = stage.parent_path().string();
+        const auto program_name = (workflow == "infrared" ? "ir" : workflow) +
+                                  "-" + stage.filename().string();
+        const auto program = program_root / workflow / program_name;
         require(fs::exists(program), "missing executable " + program.string());
+        arguments.insert(arguments.begin(), program.string());
+        std::vector<char*> argv;
+        for (auto& argument : arguments)
+            argv.push_back(argument.data());
+        argv.push_back(nullptr);
         pid_t child = fork();
         require(child >= 0, "fork failed");
         if (child == 0) {
@@ -322,12 +343,7 @@ struct Suite {
             setenv("OMP_NUM_THREADS", std::to_string(threads).c_str(), 1);
             setenv("OMP_DYNAMIC", "FALSE", 1);
             setenv("MKL_NUM_THREADS", "1", 1);
-            if (executable == "sfg/fresnel")
-                execl(program.c_str(), program.c_str(), config_path.c_str(),
-                      static_cast<char*>(nullptr));
-            else
-                execl(program.c_str(), program.c_str(), input_path.c_str(), config_path.c_str(),
-                      static_cast<char*>(nullptr));
+            execv(program.c_str(), argv.data());
             _exit(125);
         }
         int status = 0;
@@ -641,12 +657,10 @@ inline void regression_checks(Suite& suite) {
             for (const std::string component : {"xxz", "zzz", "xzx"}) {
                 const std::string source = entry.at("components").at(component);
                 require(actual_outputs.count(source), "component reference did not pass: " + source);
-                Table positive;
-                for (const auto& row : table(actual_outputs.at(source), 4))
-                    if (row[0] > 0)
-                        positive.push_back(row);
+                // Pass the full grid to verify that Fresnel skips zero wavenumber.
                 config[component + "_file"] =
-                    suite.fixture("fresnel-" + component + ".dat", serialize(positive)).string();
+                    suite.fixture("fresnel-" + component + ".dat",
+                                  contents(actual_outputs.at(source))).string();
             }
             for (const std::string key :
                  {"water_refractive_index_n_file", "water_refractive_index_k_file"}) {

@@ -2,17 +2,17 @@
 
 The infrared workflow calculates the total dipole time correlation and its absorption spectrum. It consists of three executables:
 
-1. `mbspec-ir-dipole` constructs the total dipole for each trajectory frame.
-2. `mbspec-ir-response` calculates the total dipole autocorrelation function.
-3. `mbspec-ir-spectrum` Fourier transforms the response and applies the IR normalization.
+1. `ir-dipole` constructs the total dipole for each trajectory frame.
+2. `ir-response` calculates the total dipole autocorrelation function.
+3. `ir-spectrum` Fourier transforms the response and applies the IR normalization.
 
 Copy [the IR template](../../json_template/ir.json) to your working directory as
 `ir.json`, set the trajectory parameters, and run the three stages in order.
 
 ```bash
-OMP_NUM_THREADS=4 mbspec-ir-dipole trajectory.lammpstrj ir.json > dipole.dat
-mbspec-ir-response dipole.dat ir.json > response.dat
-mbspec-ir-spectrum response.dat ir.json > spectrum.dat
+OMP_NUM_THREADS=4 ir-dipole trajectory.lammpstrj ir.json > dipole.dat
+ir-response dipole.dat ir.json > response.dat
+ir-spectrum response.dat ir.json > spectrum.dat
 ```
 
 ## Units
@@ -85,7 +85,7 @@ input. Water atoms must be ordered O--H--H.
 
 ## Dipole moments
 
-With `DMS=false`, `mbspec-ir-dipole` reads externally supplied permanent and induced dipole moments.
+With `DMS=false`, `ir-dipole` reads externally supplied permanent and induced dipole moments.
 
 | dipole_mb | Total dipole per frame | Contributions |
 |---|---|---|
@@ -96,7 +96,7 @@ With `DMS=false`, `mbspec-ir-dipole` reads externally supplied permanent and ind
 | `1b+2b+nb` | $\mathbf M_{\mathrm{perm}}+\mathbf M_{\mathrm{ind}}+P-I$ | Permanent + induced; replace switched induced-dimer term with polynomial |
 
 
-With `DMS=true`, `mbspec-ir-dipole` evaluates the internal LTP2011 water surface.
+With `DMS=true`, `ir-dipole` evaluates the internal LTP2011 water surface.
 
 | dipole_mb | Total dipole per frame | Contributions |
 |---|---|---|
@@ -192,7 +192,7 @@ correlations of the three Cartesian dipole components. The correlation
 describes how the total dipole remains correlated over a time separation $t$.
 Its Fourier transform resolves this temporal behavior into frequency components.
 
-For a trajectory containing $N$ equally spaced frames, `mbspec-ir-response` estimates
+For a trajectory containing $N$ equally spaced frames, `ir-response` estimates
 this average using every available pair of frames separated by $k\Delta t$:
 
 $$

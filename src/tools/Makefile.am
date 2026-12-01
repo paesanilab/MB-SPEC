@@ -1,13 +1,14 @@
 include $(top_srcdir)/build-aux/common.am
 
-# ps.cpp uses OpenMP threadprivate storage; mat_tools.cpp includes LAPACKE.
-AM_CXXFLAGS = $(MBSPEC_CXXFLAGS) $(OPENMP_CXXFLAGS) $(LAPACKE_CFLAGS)
+# ps.cpp uses OpenMP threadprivate storage.
+AM_CXXFLAGS = $(MBSPEC_CXXFLAGS) $(OPENMP_CXXFLAGS)
 
 noinst_LIBRARIES = libtools.a libpoly.a
 
 check_PROGRAMS = test-mat-tools test-poly2b5
 TESTS = $(check_PROGRAMS)
 test_mat_tools_SOURCES = test-mat-tools.cpp
+test_mat_tools_CPPFLAGS = $(libtools_a_CPPFLAGS)
 test_mat_tools_LDADD = libtools.a $(LAPACKE_LIBS)
 test_poly2b5_SOURCES = test-poly2b5.cpp test-poly2b5-data.h
 test_poly2b5_LDADD = libpoly.a
@@ -21,6 +22,8 @@ EXTRA_DIST = \
     struct-lammpstrj-frame.h \
     struct-sfg-pols.h
 
+# Match the configure probe's LAPACKE header search order.
+libtools_a_CPPFLAGS = $(AM_CPPFLAGS) $(LAPACKE_CFLAGS)
 libtools_a_SOURCES = constants.h \
     numeric_input.cpp numeric_input.h \
     spectral_smoothing.h \

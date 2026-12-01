@@ -9,8 +9,8 @@ as `power.json`. Set the frame interval and skip count for your trajectory befor
 running the two stages.
 
 ```bash
-mbspec-power-response trajectory.lammpstrj power.json > response.dat
-mbspec-power-spectrum response.dat power.json > spectrum.dat
+power-response trajectory.lammpstrj power.json > response.dat
+power-spectrum response.dat power.json > spectrum.dat
 ```
 
 ## Units

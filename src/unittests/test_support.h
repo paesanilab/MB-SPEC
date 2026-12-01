@@ -320,7 +320,7 @@ struct Suite {
         auto output = directory / "stdout.dat", log = directory / "stderr.log";
         const fs::path stage = executable;
         const auto workflow = stage.parent_path().string();
-        const auto program_name = "mbspec-" + (workflow == "infrared" ? "ir" : workflow) +
+        const auto program_name = (workflow == "infrared" ? "ir" : workflow) +
                                   "-" + stage.filename().string();
         const auto program = program_root / workflow / program_name;
         require(fs::exists(program), "missing executable " + program.string());

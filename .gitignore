@@ -28,7 +28,17 @@ Makefile.in
 
 # Programs.
 /bin/
-/src/*/mbspec-*
+/src/infrared/ir-dipole
+/src/infrared/ir-response
+/src/infrared/ir-spectrum
+/src/raman/raman-polarizability
+/src/raman/raman-response
+/src/raman/raman-spectrum
+/src/sfg/sfg-fresnel
+/src/sfg/sfg-response
+/src/sfg/sfg-spectrum
+/src/power/power-response
+/src/power/power-spectrum
 
 # Data installed with the default prefix.
 /share/mb-spec/

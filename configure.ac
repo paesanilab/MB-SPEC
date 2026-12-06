@@ -1,5 +1,5 @@
-AC_PREREQ([2.70])
-AC_INIT([mb-spec], [1.0.0])
+AC_PREREQ([2.69])
+AC_INIT([mb-spec], [1.0.1-beta])
 AC_PREFIX_DEFAULT([$(pwd -P)])
 AC_CONFIG_SRCDIR([src/tools/io-tools.cpp])
 AC_CONFIG_AUX_DIR([build-aux])

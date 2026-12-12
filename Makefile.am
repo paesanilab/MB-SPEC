@@ -2,6 +2,7 @@ SUBDIRS = src
 
 EXTRA_DIST = \
     README.md \
+    Installation.md \
     m4/README.md
 
 # JSON configuration templates, installed to $(pkgdatadir)/json_template/.

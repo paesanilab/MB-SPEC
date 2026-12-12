@@ -1,6 +1,7 @@
 SUBDIRS = src
 
 EXTRA_DIST = \
+    CITATION.cff \
     README.md \
     Installation.md \
     m4/README.md

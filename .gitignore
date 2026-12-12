@@ -62,6 +62,15 @@ Makefile.in
 molecular_dipoles.dat
 molecular_polarizabilities.dat
 
+# Local tool configuration.
+/.agents/
+/.aws/
+/.codex/
+/CLAUDE.local.md
+/.claude/settings.local.json
+/.claude/worktrees/
+/.gemini/.env
+
 # Automake test executables and reports.
 /src/tools/test-mat-tools
 /src/tools/test-poly2b5

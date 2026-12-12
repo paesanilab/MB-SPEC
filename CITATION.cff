@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: MB-SPEC
+message: If you use MB-SPEC in your research, please cite this software.
+type: software
+authors:
+  - family-names: Medders
+    given-names: Gregory R.
+  - family-names: Moberg
+    given-names: Daniel R.
+  - family-names: Hunter
+    given-names: Kelly M.
+  - family-names: Solomon
+    given-names: Zoe A.
+  - family-names: Agnew
+    given-names: Henry
+  - family-names: Rashmi
+    given-names: Richa
+version: 1.0.1-beta
+url: https://github.com/paesanilab/MB-SPEC
